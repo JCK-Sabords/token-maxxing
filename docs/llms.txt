@@ -22,7 +22,7 @@ It answers questions like "how many tokens do I use in Claude Code?", "how much 
 
 ## Flex
 
-The flex page turns the score into a profile picture frame ("Claude ROI-maxxer ~ x11.3"), drawn in the browser. Free with a small signature, 0.99 EUR in HD without it.
+The flex page turns the score into a profile picture frame ("Claude ROI-maxxer ~ x11.3"), drawn in the browser. Free with a small signature, 2.99 EUR in HD without it.
 
 ## Claude Code Wrapped
 

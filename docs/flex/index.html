@@ -152,8 +152,8 @@
 // ----- settings -----
 // Stripe Payment Link for the watermark-free version. Empty: the paid option is hidden.
 // In Stripe, set "After payment" to redirect to https://jck-sabords.github.io/token-maxxing/flex/?paid={CHECKOUT_SESSION_ID}
-const PAYMENT_LINK = 'https://buy.stripe.com/28E14ngbd9uhfqie0Kb3q01'
-const PRICE = { en: '€0.99', fr: '0,99 €' }
+const PAYMENT_LINK = 'https://buy.stripe.com/9B67sL1gj6i52Dw3m6b3q02'
+const PRICE = { en: '€2.99', fr: '2,99 €' }
 
 const TEXT = {
   en: {
@@ -621,7 +621,7 @@ async function start() {
   state.score = readScore(hash)
   state.isDemo = !state.score
   state.style = STYLES[recall('tmx-style')] ? recall('tmx-style') : 'green'
-  state.isUnlocked = recall('tmx-unlocked') === '1'
+  state.isUnlocked = paid.startsWith('cs_') || recall('tmx-unlocked') === '1'
   if (paid.startsWith('cs_')) {
     const kept = recall('tmx-photo')
     if (kept) { try { state.photo = await loadImage(kept) } catch (e) { /* ask for the photo again */ } }
