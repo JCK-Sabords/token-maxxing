@@ -130,7 +130,7 @@ Your photo never leaves your browser: the frame is drawn on your machine. The fr
 
 Your year in Claude Code, in one card made for LinkedIn and Instagram: tokens burned, the API bill you dodged, your main model, your record month, your ROI, and a title you earned (from "Gym membership enjoyer" to "Anthropic CFO's worst nightmare").
 
-Press **Your 2026 Wrapped** in the pane. It opens [the Wrapped page](https://jck-sabords.github.io/token-maxxing/wrapped/) with your year loaded. Free, drawn in your browser.
+Press **Your 2026 Wrapped** in the pane. It opens [the Wrapped page](https://jck-sabords.github.io/token-maxxing/wrapped/) with your year loaded. Drawn in your browser. Free with a signature, premium 4.99 EUR without it and with 3 themes.
 
 ## How the math works (for the nerds)
 

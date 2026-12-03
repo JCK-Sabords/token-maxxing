@@ -26,7 +26,7 @@ The flex page turns the score into a profile picture frame ("Claude ROI-maxxer ~
 
 ## Claude Code Wrapped
 
-The Wrapped page turns the year's numbers into a shareable 4:5 card: tokens, API-equivalent cost, ROI, main model, record month, replies, and a fun title. Free, drawn in the browser.
+The Wrapped page turns the year's numbers into a shareable 4:5 card: tokens, API-equivalent cost, ROI, main model, record month, replies, and a fun title. Drawn in the browser. Free with a signature, premium 4.99 EUR without it and with 3 themes.
 
 ## Links
 

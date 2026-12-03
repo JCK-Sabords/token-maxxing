@@ -31,6 +31,16 @@
   .btn { border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer; background: var(--green); color: #04130a; width: 100%; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .card.best { border-color: var(--green); background: rgba(63, 185, 80, 0.07); }
+  .offer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; }
+  .price { color: var(--green); font-size: 22px; font-weight: 800; }
+  .offer-desc { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
+  .step { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .thanks { color: var(--green); font-weight: 600; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .chip i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(139, 148, 158, 0.35); }
+  .chip.on { border-color: var(--text); }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
   footer { margin-top: 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
@@ -54,6 +64,21 @@
         <button class="btn" id="download"></button>
         <p class="note" id="shareNote"></p>
       </div>
+      <div class="card best" id="payOffer" hidden>
+        <div class="offer-head"><span id="offerTitle"></span><span class="price" id="offerPrice"></span></div>
+        <p class="offer-desc" id="offerDesc"></p>
+        <button class="btn" id="pay"></button>
+        <p class="note" id="payNote"></p>
+      </div>
+      <div class="card" id="themes" hidden>
+        <div class="step" id="themesLabel"></div>
+        <p class="thanks" id="thanks"></p>
+        <div class="row">
+          <button class="chip" data-theme="night"><i></i><span></span></button>
+          <button class="chip" data-theme="gold"><i></i><span></span></button>
+          <button class="chip" data-theme="terminal"><i></i><span></span></button>
+        </div>
+      </div>
       <p class="note" id="privacy"></p>
     </div>
   </div>
@@ -61,6 +86,11 @@
 </div>
 
 <script>
+// Stripe Payment Link for the premium Wrapped (no signature, 3 themes). Empty: the offer is hidden.
+// In Stripe, set "After payment" to redirect to https://jck-sabords.github.io/token-maxxing/wrapped/?paid={CHECKOUT_SESSION_ID}
+const PAYMENT_LINK = 'https://buy.stripe.com/3cI00j2kn6i52Dw8Gqb3q03'
+const PRICE = { en: '€4.99', fr: '4,99 €' }
+
 const TEXT = {
   en: {
     title: 'Your year in <em>Claude Code</em>.',
@@ -70,6 +100,13 @@ const TEXT = {
     shareNote: 'Post it on LinkedIn, Instagram or X. The 4:5 format fits the feed.',
     privacy: '🔒 Your numbers come from the link and the card is drawn in your browser. Nothing is uploaded.',
     footer: 'Made for fun with token-maxxing. The numbers are computed by the mod on the user\'s own machine and are not verified by anyone. Not affiliated with Anthropic.',
+    offerTitle: 'Premium Wrapped',
+    offerDesc: 'Remove the signature and unlock 3 themes.',
+    payButton: (price) => `Pay ${price}`,
+    payNote: 'Payment is handled by Stripe. You come back here right after, with your Wrapped ready.',
+    themesLabel: 'Theme',
+    thanks: 'Thank you, legend. The signature is gone and the themes are yours.',
+    themes: { night: 'Night', gold: 'Gold', terminal: 'Terminal' },
     youBurned: 'You burned',
     tokens: 'tokens',
     atApi: (cost) => `That's ${cost} at API prices`,
@@ -90,6 +127,13 @@ const TEXT = {
     shareNote: 'Poste-le sur LinkedIn, Instagram ou X. Le format 4:5 est fait pour le fil.',
     privacy: '🔒 Tes chiffres viennent du lien et la carte est dessinée dans ton navigateur. Rien n\'est envoyé.',
     footer: 'Fait pour rire avec token-maxxing. Les chiffres sont calculés par le mod sur la machine de l\'utilisateur et ne sont vérifiés par personne. Sans lien avec Anthropic.',
+    offerTitle: 'Wrapped premium',
+    offerDesc: 'Retire la signature et débloque 3 thèmes.',
+    payButton: (price) => `Payer ${price}`,
+    payNote: 'Le paiement passe par Stripe. Tu reviens ici juste après, avec ton Wrapped prêt.',
+    themesLabel: 'Thème',
+    thanks: 'Merci, légende. La signature a disparu et les thèmes sont à toi.',
+    themes: { night: 'Nuit', gold: 'Or', terminal: 'Terminal' },
     youBurned: 'Tu as cramé',
     tokens: 'tokens',
     atApi: (cost) => `Soit ${cost} au prix de l'API`,
@@ -105,7 +149,13 @@ const TEXT = {
 }
 
 const DEMO = { year: '2026', tokens: 2770000000, cost: 1576, replies: 11641, roi: 11.3, paid: 140, top: 'opus-5', topShare: 56, recMonth: '2026-08', recCost: 412, months: 7 }
-const state = { lang: 'en', data: null }
+// night is today's look and stays free. The other themes are premium.
+const THEMES = {
+  night:    { bg: ['#0d1117', '#1c1f3d'], glowA: 'rgba(124, 140, 255, 0.28)', glowB: 'rgba(63, 185, 80, 0.2)',  year: ['#7c8cff', '#3fb950'], good: '#3fb950' },
+  gold:     { bg: ['#1a1405', '#3a2a08'], glowA: 'rgba(212, 175, 55, 0.30)',  glowB: 'rgba(255, 140, 0, 0.18)', year: ['#f5d76e', '#d4af37'], good: '#f5d76e' },
+  terminal: { bg: ['#020a02', '#06200a'], glowA: 'rgba(63, 185, 80, 0.26)',   glowB: 'rgba(63, 185, 80, 0.12)', year: ['#3fb950', '#a6f3a6'], good: '#3fb950' },
+}
+const state = { lang: 'en', data: null, isUnlocked: false, theme: 'night' }
 const el = (id) => document.getElementById(id)
 const t = () => TEXT[state.lang]
 const canvas = el('canvas')
@@ -162,18 +212,30 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath()
 }
 
+// A color with its alpha multiplied: '#3fb950' or 'rgba(124, 140, 255, 0.28)'.
+function withAlpha(color, alpha) {
+  if (color.startsWith('#')) {
+    const n = parseInt(color.slice(1), 16)
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+  }
+  const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number)
+  return `rgba(${r}, ${g}, ${b}, ${a * alpha})`
+}
+
 function draw() {
   const d = state.data || DEMO
+  const themeName = state.isUnlocked ? state.theme : 'night'
+  const theme = THEMES[themeName]
   const M = 84
   // background
   const bg = ctx.createLinearGradient(0, 0, W, H)
-  bg.addColorStop(0, '#0d1117'); bg.addColorStop(1, '#1c1f3d')
+  bg.addColorStop(0, theme.bg[0]); bg.addColorStop(1, theme.bg[1])
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
   const glow = ctx.createRadialGradient(W * 0.85, H * 0.18, 0, W * 0.85, H * 0.18, W * 0.7)
-  glow.addColorStop(0, 'rgba(124, 140, 255, 0.28)'); glow.addColorStop(1, 'rgba(124, 140, 255, 0)')
+  glow.addColorStop(0, theme.glowA); glow.addColorStop(1, withAlpha(theme.glowA, 0))
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H)
   const glow2 = ctx.createRadialGradient(W * 0.1, H * 0.9, 0, W * 0.1, H * 0.9, W * 0.6)
-  glow2.addColorStop(0, 'rgba(63, 185, 80, 0.2)'); glow2.addColorStop(1, 'rgba(63, 185, 80, 0)')
+  glow2.addColorStop(0, theme.glowB); glow2.addColorStop(1, withAlpha(theme.glowB, 0))
   ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H)
 
   ctx.textBaseline = 'alphabetic'
@@ -182,7 +244,7 @@ function draw() {
   ctx.fillStyle = '#8b949e'; ctx.font = `500 34px ${MONO}`
   ctx.fillText('Claude Code Wrapped', M, 130)
   const yg = ctx.createLinearGradient(M, 0, M + 520, 0)
-  yg.addColorStop(0, '#7c8cff'); yg.addColorStop(1, '#3fb950')
+  yg.addColorStop(0, theme.year[0]); yg.addColorStop(1, theme.year[1])
   ctx.fillStyle = yg; ctx.font = `900 190px ${SANS}`
   ctx.fillText(d.year, M - 8, 320)
 
@@ -203,7 +265,7 @@ function draw() {
     ctx.font = `700 48px ${SANS}`; ctx.fillStyle = '#e6edf3'
     ctx.fillText(lead, M, 730)
     const w = ctx.measureText(lead).width
-    ctx.font = `900 48px ${SANS}`; ctx.fillStyle = d.roi >= 1 ? '#3fb950' : '#f85149'
+    ctx.font = `900 48px ${SANS}`; ctx.fillStyle = d.roi >= 1 ? theme.good : '#f85149'
     ctx.fillText(roi, M + w, 730)
     y = 730
   }
@@ -213,9 +275,9 @@ function draw() {
   ctx.font = `800 40px ${SANS}`
   const bw = Math.min(W - 2 * M, ctx.measureText(label).width + 64)
   roundRect(M, y + 50, bw, 76, 38)
-  ctx.fillStyle = 'rgba(63, 185, 80, 0.16)'; ctx.fill()
-  ctx.strokeStyle = 'rgba(63, 185, 80, 0.7)'; ctx.lineWidth = 2; ctx.stroke()
-  ctx.fillStyle = '#3fb950'; fit(label, 800, 40, bw - 64)
+  ctx.fillStyle = withAlpha(theme.good, 0.16); ctx.fill()
+  ctx.strokeStyle = withAlpha(theme.good, 0.7); ctx.lineWidth = 2; ctx.stroke()
+  ctx.fillStyle = theme.good; fit(label, 800, 40, bw - 64)
   ctx.fillText(label, M + 32, y + 102)
 
   // stat tiles
@@ -240,23 +302,27 @@ function draw() {
     ctx.fillStyle = '#e6edf3'; fit(value, 800, 56, tw - 56 - (extra ? 120 : 0))
     ctx.fillText(value, x + 28, ty + 112)
     if (extra) {
-      ctx.fillStyle = '#3fb950'; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'right'
+      ctx.fillStyle = theme.good; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'right'
       ctx.fillText(extra, x + tw - 28, ty + 112); ctx.textAlign = 'left'
     }
   })
 
-  // footer
-  ctx.fillStyle = '#6e7681'; ctx.font = `500 26px ${MONO}`
-  ctx.fillText('made with token-maxxing', M, H - 56)
-  ctx.textAlign = 'right'
-  ctx.fillText('jck-sabords.github.io/token-maxxing', W - M, H - 56)
-  ctx.textAlign = 'left'
+  // footer: the signature, free version only
+  if (!state.isUnlocked) {
+    ctx.fillStyle = '#6e7681'; ctx.font = `500 26px ${MONO}`
+    ctx.fillText('made with token-maxxing', M, H - 56)
+    ctx.textAlign = 'right'
+    ctx.fillText('jck-sabords.github.io/token-maxxing', W - M, H - 56)
+    ctx.textAlign = 'left'
+  }
 
   if (!state.data) {
     ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.4)
     ctx.font = `900 220px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.fillStyle = 'rgba(255, 255, 255, 0.12)'; ctx.fillText(t().demo, 0, 0); ctx.restore()
   }
+  canvas.dataset.signed = state.isUnlocked ? '0' : '1'
+  canvas.dataset.theme = themeName
 }
 
 function render() {
@@ -270,6 +336,22 @@ function render() {
   el('shareNote').textContent = t().shareNote
   el('privacy').textContent = t().privacy
   el('footer').textContent = t().footer
+  // premium: the offer until paid, the themes after
+  el('payOffer').hidden = !PAYMENT_LINK || state.isUnlocked
+  el('offerTitle').textContent = t().offerTitle
+  el('offerPrice').textContent = PRICE[state.lang]
+  el('offerDesc').textContent = t().offerDesc
+  el('pay').textContent = t().payButton(PRICE[state.lang])
+  el('payNote').textContent = t().payNote
+  el('themes').hidden = !state.isUnlocked
+  el('themesLabel').textContent = t().themesLabel
+  el('thanks').textContent = t().thanks
+  document.querySelectorAll('#themes [data-theme]').forEach((b) => {
+    const theme = THEMES[b.dataset.theme]
+    b.classList.toggle('on', b.dataset.theme === state.theme)
+    b.querySelector('i').style.background = `linear-gradient(135deg, ${theme.bg[1]}, ${theme.year[0]})`
+    b.querySelector('span').textContent = t().themes[b.dataset.theme]
+  })
   document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === state.lang))
   draw()
 }
@@ -285,14 +367,36 @@ el('download').addEventListener('click', () => {
   }, 'image/png')
 })
 
+// Before paying, keep the score: Stripe sends the person back to a fixed address.
+el('pay').addEventListener('click', () => {
+  store('tmx-wrapped-hash', location.hash)
+  location.href = PAYMENT_LINK
+})
+
+document.querySelectorAll('#themes [data-theme]').forEach((b) => b.addEventListener('click', () => { state.theme = b.dataset.theme; store('tmx-wrapped-theme', state.theme); render() }))
+
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => { state.lang = b.dataset.lang; store('tmx-lang', state.lang); render() }))
 
-const fromLink = new URLSearchParams(location.hash.replace(/^#/, '')).get('lang')
-const saved = recall('tmx-lang')
-const known = (l) => l === 'en' || l === 'fr'
-state.lang = known(fromLink) ? fromLink : known(saved) ? saved : (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en'
-state.data = readData(location.hash)
-render()
+function start() {
+  const paid = new URLSearchParams(location.search).get('paid') || ''
+  let hash = location.hash
+  if (paid.startsWith('cs_')) {
+    store('tmx-wrapped-unlocked', '1')
+    hash = hash || recall('tmx-wrapped-hash') || ''
+    history.replaceState(null, '', location.pathname + hash)
+  }
+  const fromLink = new URLSearchParams(hash.replace(/^#/, '')).get('lang')
+  const saved = recall('tmx-lang')
+  const known = (l) => l === 'en' || l === 'fr'
+  state.lang = known(fromLink) ? fromLink : known(saved) ? saved : (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en'
+  state.data = readData(hash)
+  // The URL alone must unlock: the storage write can be refused (private mode).
+  state.isUnlocked = paid.startsWith('cs_') || recall('tmx-wrapped-unlocked') === '1'
+  const kept = recall('tmx-wrapped-theme')
+  state.theme = state.isUnlocked && Object.hasOwn(THEMES, kept) ? kept : 'night'
+  render()
+}
+start()
 </script>
 </body>
 </html>
