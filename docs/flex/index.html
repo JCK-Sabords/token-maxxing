@@ -621,6 +621,7 @@ async function start() {
   state.score = readScore(hash)
   state.isDemo = !state.score
   state.style = STYLES[recall('tmx-style')] ? recall('tmx-style') : 'green'
+  // The URL alone must unlock: the storage write can be refused (private mode).
   state.isUnlocked = paid.startsWith('cs_') || recall('tmx-unlocked') === '1'
   if (paid.startsWith('cs_')) {
     const kept = recall('tmx-photo')

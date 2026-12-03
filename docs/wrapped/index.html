@@ -333,6 +333,7 @@ function render() {
   el('missingText').textContent = t().missing
   el('download').textContent = t().download
   el('download').disabled = !state.data
+  el('pay').disabled = !state.data
   el('shareNote').textContent = t().shareNote
   el('privacy').textContent = t().privacy
   el('footer').textContent = t().footer
@@ -349,6 +350,7 @@ function render() {
   document.querySelectorAll('#themes [data-theme]').forEach((b) => {
     const theme = THEMES[b.dataset.theme]
     b.classList.toggle('on', b.dataset.theme === state.theme)
+    b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme))
     b.querySelector('i').style.background = `linear-gradient(135deg, ${theme.bg[1]}, ${theme.year[0]})`
     b.querySelector('span').textContent = t().themes[b.dataset.theme]
   })
