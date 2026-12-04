@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quota-maxxing: pick your side</title>
+<meta name="description" content="Your Claude Code 5-hour and weekly limits, right above the prompt. Free band now, Pro coming soon.">
+<meta property="og:title" content="quota-maxxing: pick your side">
+<meta property="og:description" content="Your Claude Code limits above the prompt, before they ambush you mid-bug.">
+<meta property="og:image" content="https://jck-sabords.github.io/token-maxxing/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.png">
+<style>
+  :root { color-scheme: dark; --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #8b949e; --green: #3fb950; --red: #ff7b72; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 85% 0%, rgba(124, 140, 255, 0.14), transparent 60%), var(--bg); color: var(--text); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; color: var(--muted); text-decoration: none; }
+  .brand b { color: var(--text); }
+  .lang { display: flex; gap: 6px; flex: none; }
+  .lang button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  .lang button.on { color: var(--text); border-color: var(--muted); }
+  h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 36px 0 8px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 18px; margin: 0 0 24px; max-width: 640px; }
+  .band { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; row-gap: 8px; background: #262624; color: #a3a099; border-radius: 12px; padding: 14px 18px; margin: 0 0 24px; font-size: 13px; }
+  .band .chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .band b { color: #eceae4; font-weight: 600; }
+  .gauge { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: rgba(139, 139, 139, 0.25); overflow: hidden; }
+  .gauge.short { width: 22px; height: 3px; }
+  .gauge i { display: block; height: 100%; border-radius: 3px; }
+  .dots { margin-left: auto; }
+  .cards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card.best { border-color: var(--green); background: rgba(63, 185, 80, 0.07); }
+  .offer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 20px; }
+  .tag { color: var(--green); font-weight: 800; }
+  .tag.dim { color: var(--muted); }
+  .offer-desc { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+  ul { margin: 0 0 18px; padding-left: 20px; font-size: 15px; }
+  label { display: block; font-size: 14px; margin: 0 0 12px; }
+  input[type=email], input[type=url] { display: block; width: 100%; margin-top: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; color: var(--text); padding: 10px 12px; font: inherit; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); }
+  .consent input { margin: 4px 0 0; flex: none; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .error { color: var(--red); font-size: 14px; margin: 0 0 12px; }
+  .btn { border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer; background: var(--green); color: #04130a; width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+  .thanks { color: var(--green); font-weight: 600; margin: 0; }
+  footer { margin-top: 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="../">token-maxxing / <b>quota-maxxing</b></a>
+    <div class="lang"><button type="button" data-lang="en">EN</button> <button type="button" data-lang="fr">FR</button></div>
+  </header>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="subtitle"></p>
+  <div class="band" role="img" aria-label="The quota-maxxing band: session context and cost, 5-hour and weekly limits with pace arrows">
+    <span class="chip"><span>S</span><span class="gauge short"><i style="width:39%;background:#539bf5"></i></span><span style="color:#539bf5">39%</span><b style="color:#d4af37">$1.23</b></span>
+    <span class="chip"><span>5h</span><span class="gauge"><i style="width:85%;background:#ff8700"></i></span><b>85%</b><b style="color:#e5534b">↘&#xFE0E;</b><span>2h</span></span>
+    <span class="chip"><span>Week</span><span class="gauge"><i style="width:31%;background:#57ab5a"></i></span><b>31%</b><b style="color:#57ab5a">↗&#xFE0E;</b><span>3d</span></span>
+    <b class="dots">&#8942;</b>
+  </div>
+  <div class="cards">
+    <section class="card best">
+      <div class="offer-head"><span data-t="freeTitle"></span><span class="tag">0 €</span></div>
+      <p class="offer-desc" data-t="freeDesc"></p>
+      <ul><li data-t="f1"></li><li data-t="f2"></li><li data-t="f3"></li><li data-t="f4"></li></ul>
+      <form id="form" novalidate hidden>
+        <label><span data-t="email"></span><input id="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label><span data-t="linkedin"></span><input id="linkedin" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/..." maxlength="200"></label>
+        <input id="website" class="trap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input id="consent" type="checkbox"><span data-t="consent"></span></label>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button class="btn" id="send" type="submit" data-t="send"></button>
+        <p class="note"><span data-t="privacy"></span> <a href="https://www.linkedin.com/in/jckourajian/" target="_blank" rel="noopener" data-t="privacyLink"></a>.</p>
+      </form>
+      <p class="thanks" id="closed" data-t="closed" hidden></p>
+      <p class="thanks" id="done" hidden><span data-t="done"></span> <a href="https://github.com/JCK-Sabords/quota-maxxing-free" data-t="doneLink"></a></p>
+    </section>
+    <section class="card">
+      <div class="offer-head"><span>Pro</span><span class="tag dim" data-t="soonTag"></span></div>
+      <p class="offer-desc" data-t="proDesc"></p>
+      <button class="btn" type="button" disabled data-t="soon"></button>
+    </section>
+  </div>
+  <footer data-t="footer"></footer>
+</div>
+<script>
+// The web app that stores a contact. Empty: the form stays closed, so that no contact is lost.
+const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbzh9zgg8C0c0T8EJjmYW9hHLLytDGhH0SUbwM_066fKRrtQrHCquj9tVWGh0iDPoBFe/exec'
+const FREE_REPO = 'https://github.com/JCK-Sabords/quota-maxxing-free'
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s\/?#]+\/?([?#]\S*)?$/i
+
+const TEXT = {
+  en: {
+    title: 'Pick your side.',
+    subtitle: 'Your Claude Code limits, right above the prompt, before they ambush you mid-bug.',
+    freeTitle: 'Free',
+    freeDesc: 'The price: your email and your LinkedIn.',
+    f1: '5-hour and weekly limits, live',
+    f2: 'Pace arrows and reset countdown',
+    f3: 'Session context and cost',
+    f4: 'One release, bug fixes only',
+    email: 'Email',
+    linkedin: 'LinkedIn profile',
+    consent: 'I agree to my email and LinkedIn being saved so I can get an invite and news about these tools.',
+    send: 'Get the free band',
+    privacy: 'Saved in a private Google Sheet, kept 3 years at most. Want them gone?',
+    privacyLink: 'Message me on LinkedIn',
+    badEmail: 'That email looks off.',
+    badLinkedIn: 'Paste your profile link, like linkedin.com/in/you.',
+    needConsent: 'Tick the box first, that is the deal.',
+    network: 'The signal got lost. Try again.',
+    closed: 'Doors open on December 11.',
+    done: 'Done. If nothing happens:',
+    doneLink: 'open the free repo',
+    soonTag: 'soon',
+    proDesc: 'Which session ate your quota? The Pro edition will snitch.',
+    soon: 'Coming soon',
+    footer: 'A JCK side project. Not affiliated with Anthropic.',
+  },
+  fr: {
+    title: 'Choisissez votre camp.',
+    subtitle: 'Vos limites Claude Code juste au-dessus du prompt, avant qu’elles vous sautent dessus en plein bug.',
+    freeTitle: 'Gratuit',
+    freeDesc: 'Le prix : votre e-mail et votre LinkedIn.',
+    f1: 'Limites 5h et semaine, en direct',
+    f2: 'Flèches de rythme et compte à rebours',
+    f3: 'Contexte et coût de la session',
+    f4: 'Version unique, corrections de bugs seulement',
+    email: 'E-mail',
+    linkedin: 'Profil LinkedIn',
+    consent: 'J’accepte que mon e-mail et mon LinkedIn soient enregistrés pour recevoir une invitation et des nouvelles de ces outils.',
+    send: 'Récupérer le bandeau gratuit',
+    privacy: 'Enregistrés dans un tableur Google privé, 3 ans au plus. Envie de les effacer ?',
+    privacyLink: 'Écrivez-moi sur LinkedIn',
+    badEmail: 'Cet e-mail a une drôle de tête.',
+    badLinkedIn: 'Collez le lien de votre profil, du genre linkedin.com/in/vous.',
+    needConsent: 'Cochez la case d’abord, c’est le deal.',
+    network: 'Le signal s’est perdu. Réessayez.',
+    closed: 'Ouverture le 11 décembre.',
+    done: 'C’est fait. Si rien ne se passe :',
+    doneLink: 'ouvrir le dépôt gratuit',
+    soonTag: 'bientôt',
+    proDesc: 'Quelle session a bouffé votre quota ? La Pro balancera.',
+    soon: 'Bientôt disponible',
+    footer: 'Projet personnel de JCK, non affilié à Anthropic.',
+  },
+}
+
+const el = (id) => document.getElementById(id)
+const pick = (value) => (String(value).toLowerCase().startsWith('fr') ? 'fr' : 'en')
+let lang = pick(new URLSearchParams(location.search).get('lang') || navigator.language)
+
+function paint() {
+  document.documentElement.lang = lang
+  for (const node of document.querySelectorAll('[data-t]')) node.textContent = TEXT[lang][node.dataset.t]
+  for (const button of document.querySelectorAll('.lang button')) button.classList.toggle('on', button.dataset.lang === lang)
+  const box = el('error')
+  if (box.dataset.problem) box.textContent = TEXT[lang][box.dataset.problem]
+}
+
+function fail(problem) {
+  const box = el('error')
+  box.dataset.problem = problem
+  box.textContent = TEXT[lang][problem]
+  box.hidden = false
+}
+
+// A pasted profile often comes without its protocol.
+function profile(value) {
+  const typed = value.trim().replace(/^http:\/\//i, 'https://')
+  return /^([a-z]{2,3}\.)?linkedin\.com\//i.test(typed) ? `https://${typed}` : typed
+}
+
+function go(url) {
+  location.href = url
+}
+
+async function join(event) {
+  event.preventDefault()
+  const email = el('email').value.trim()
+  const linkedin = profile(el('linkedin').value)
+  if (!EMAIL.test(email)) return fail('badEmail')
+  if (!LINKEDIN.test(linkedin)) return fail('badLinkedIn')
+  if (!el('consent').checked) return fail('needConsent')
+  el('error').hidden = true
+  // Only a bot fills the field nobody sees.
+  if (el('website').value) return
+  el('send').disabled = true
+  try {
+    await fetch(COLLECT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email, linkedin, lang, consent: 'yes' }), signal: AbortSignal.timeout(10000) })
+  } catch {
+    el('send').disabled = false
+    return fail('network')
+  }
+  el('form').hidden = true
+  el('done').hidden = false
+  go(FREE_REPO)
+}
+
+el('form').addEventListener('submit', join)
+for (const button of document.querySelectorAll('.lang button')) {
+  button.addEventListener('click', () => {
+    lang = button.dataset.lang
+    paint()
+  })
+}
+el('form').hidden = !COLLECT_URL
+el('closed').hidden = Boolean(COLLECT_URL)
+paint()
+</script>
+</body>
+</html>
