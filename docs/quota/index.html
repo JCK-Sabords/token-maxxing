@@ -49,6 +49,7 @@
   .error { color: var(--red); font-size: 14px; margin: 0 0 12px; }
   .btn { border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer; background: var(--green); color: #04130a; width: 100%; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  a.btn { display: block; box-sizing: border-box; text-align: center; text-decoration: none; }
   .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
   .thanks { color: var(--green); font-weight: 600; margin: 0; }
   footer { margin-top: 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
@@ -86,9 +87,16 @@
       <p class="thanks" id="done" hidden><span data-t="done"></span> <a href="https://github.com/JCK-Sabords/quota-maxxing-free" data-t="doneLink"></a></p>
     </section>
     <section class="card">
-      <div class="offer-head"><span>Pro</span><span class="tag dim" data-t="soonTag"></span></div>
+      <div class="offer-head"><span>Pro</span><span class="tag dim" id="proTag"></span></div>
       <p class="offer-desc" data-t="proDesc"></p>
-      <button class="btn" type="button" disabled data-t="soon"></button>
+      <button class="btn" id="proSoon" type="button" disabled data-t="soon"></button>
+      <div id="proOpen" hidden>
+        <p class="note" id="proLaunch" hidden></p>
+        <a class="btn" id="proBuy" target="_blank" rel="noopener" data-t="buy"></a>
+        <p class="note" data-t="needGithub"></p>
+        <p class="note"><a id="proPortal" target="_blank" rel="noopener" data-t="bought"></a></p>
+        <p class="note" data-t="polar"></p>
+      </div>
     </section>
   </div>
   <footer data-t="footer"></footer>
@@ -99,6 +107,9 @@ const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbzh9zgg8C0c0T8EJjmY
 const FREE_REPO = 'https://github.com/JCK-Sabords/quota-maxxing-free'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s\/?#]+\/?([?#]\S*)?$/i
+
+// The Pro offer. Without a checkout link the card says it is coming: nothing can be bought.
+const PRO = { checkout: '', portal: '', code: '', launchUntil: '2027-01-31T23:59:59+01:00' }
 
 const TEXT = {
   en: {
@@ -126,6 +137,12 @@ const TEXT = {
     soonTag: 'soon',
     proDesc: 'Which session ate your quota? The Pro edition will snitch.',
     soon: 'Coming soon',
+    price: '€9, once',
+    launch: '€7 with code {code} until January 31',
+    buy: 'Buy',
+    needGithub: 'You need a GitHub account.',
+    bought: 'Already bought? Get your invite',
+    polar: 'Payment goes through Polar, which keeps your email.',
     footer: 'A JCK side project. Not affiliated with Anthropic.',
   },
   fr: {
@@ -153,6 +170,12 @@ const TEXT = {
     soonTag: 'bientôt',
     proDesc: 'Quelle session a bouffé votre quota ? La Pro balancera.',
     soon: 'Bientôt disponible',
+    price: '9 € une fois',
+    launch: '7 € avec le code {code} jusqu’au 31 janvier',
+    buy: 'Acheter',
+    needGithub: 'Compte GitHub nécessaire.',
+    bought: 'Déjà acheté ? Récupérez votre invitation',
+    polar: 'Le paiement passe par Polar, qui garde votre e-mail.',
     footer: 'Projet personnel de JCK, non affilié à Anthropic.',
   },
 }
@@ -167,6 +190,21 @@ function paint() {
   for (const button of document.querySelectorAll('.lang button')) button.classList.toggle('on', button.dataset.lang === lang)
   const box = el('error')
   if (box.dataset.problem) box.textContent = TEXT[lang][box.dataset.problem]
+  paintPro()
+}
+
+function paintPro() {
+  const isOpen = PRO.checkout !== ''
+  el('proTag').textContent = TEXT[lang][isOpen ? 'price' : 'soonTag']
+  el('proSoon').hidden = isOpen
+  el('proOpen').hidden = !isOpen
+  if (!isOpen) return
+  el('proBuy').href = PRO.checkout
+  el('proPortal').parentElement.hidden = PRO.portal === ''
+  if (PRO.portal !== '') el('proPortal').href = PRO.portal
+  const launch = el('proLaunch')
+  launch.hidden = PRO.code === '' || Date.now() > Date.parse(PRO.launchUntil)
+  launch.textContent = TEXT[lang].launch.replace('{code}', PRO.code)
 }
 
 function fail(problem) {
