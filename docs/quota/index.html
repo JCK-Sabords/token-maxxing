@@ -89,6 +89,8 @@
     <section class="card">
       <div class="offer-head"><span>Pro</span><span class="tag dim" id="proTag"></span></div>
       <p class="offer-desc" data-t="proDesc"></p>
+      <p class="offer-desc" data-t="proPlus"></p>
+      <ul><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li><li data-t="p4"></li><li data-t="p5"></li><li data-t="p6"></li><li data-t="p7"></li></ul>
       <button class="btn" id="proSoon" type="button" disabled data-t="soon"></button>
       <div id="proOpen" hidden>
         <p class="note" id="proLaunch" hidden></p>
@@ -97,6 +99,7 @@
         <p class="note"><a id="proPortal" target="_blank" rel="noopener" data-t="bought"></a></p>
         <p class="note" data-t="polar"></p>
       </div>
+      <p class="note" data-t="proFine"></p>
     </section>
   </div>
   <footer data-t="footer"></footer>
@@ -109,7 +112,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s\/?#]+\/?([?#]\S*)?$/i
 
 // The Pro offer. Without a checkout link the card says it is coming: nothing can be bought.
-const PRO = { checkout: '', portal: '', code: '', launchUntil: '2027-01-31T23:59:59+01:00' }
+const PRO = { checkout: 'https://buy.polar.sh/polar_cl_sgFxGrf4PLkR3kVNZetFpC3ns16D9UqY7z67r42UPVl', portal: 'https://polar.sh/jck-mods/portal', code: 'MAXXING5', launchUntil: '2027-01-31T23:59:59+01:00' }
 
 const TEXT = {
   en: {
@@ -135,12 +138,21 @@ const TEXT = {
     done: 'Done. If nothing happens:',
     doneLink: 'open the free repo',
     soonTag: 'soon',
-    proDesc: 'Which session ate your quota? The Pro edition will snitch.',
+    proDesc: 'Which session ate your quota? The Pro edition snitches.',
     soon: 'Coming soon',
+    proPlus: 'Everything in Free, plus:',
+    p1: 'In violet, how much of each limit this session burned',
+    p2: 'The three sessions that ate the most',
+    p3: 'The time you will hit the wall at this pace',
+    p4: 'Eco mode: burning too fast? Effort drops one notch. Way too fast (eco+)? The model drops one step: Opus to Sonnet, Sonnet to Haiku',
+    p5: 'Context past 30%: one click to compact',
+    p6: 'Switch each element on or off right from the band',
+    p7: 'One payment, updates included',
+    proFine: 'No network calls. Shares are estimates from this computer’s Claude Code sessions only. Eco mode trades some depth for quota and switches off in a click. Effort drops on recent models only; a model change makes the conversation be read again once.',
     price: '€9, once',
-    launch: '€7 with code {code} until January 31',
+    launch: '€5 until January 31 (code {code}, already applied)',
     buy: 'Buy',
-    needGithub: 'You need a GitHub account.',
+    needGithub: 'You need a GitHub account, with git signed in on your computer.',
     bought: 'Already bought? Get your invite',
     polar: 'Payment goes through Polar, which keeps your email.',
     footer: 'A JCK side project. Not affiliated with Anthropic.',
@@ -168,12 +180,21 @@ const TEXT = {
     done: 'C’est fait. Si rien ne se passe :',
     doneLink: 'ouvrir le dépôt gratuit',
     soonTag: 'bientôt',
-    proDesc: 'Quelle session a bouffé votre quota ? La Pro balancera.',
+    proDesc: 'Quelle session a bouffé votre quota ? La Pro balance.',
     soon: 'Bientôt disponible',
+    proPlus: 'Tout le gratuit, plus :',
+    p1: 'En violet, la part de chaque limite brûlée par cette session',
+    p2: 'Le top 3 des sessions les plus gourmandes',
+    p3: 'L’heure à laquelle vous allez bloquer, à ce rythme',
+    p4: 'Mode eco : vous brûlez trop vite ? La réflexion baisse d’un cran. Bien trop vite (eco+) ? Le modèle descend d’un cran : Opus vers Sonnet, Sonnet vers Haiku',
+    p5: 'Contexte au-delà de 30 % : un clic pour compacter',
+    p6: 'Chaque élément s’active ou se coupe depuis le bandeau',
+    p7: 'Paiement unique, mises à jour incluses',
+    proFine: 'Aucun appel réseau. Parts estimées à partir des sessions Claude Code de cet ordinateur seulement. Le mode eco échange un peu de profondeur contre du quota et se coupe en un clic. La réflexion n’est baissée que sur les modèles récents ; un changement de modèle fait relire la conversation une fois.',
     price: '9 € une fois',
-    launch: '7 € avec le code {code} jusqu’au 31 janvier',
+    launch: '5 € jusqu’au 31 janvier (code {code} déjà appliqué)',
     buy: 'Acheter',
-    needGithub: 'Compte GitHub nécessaire.',
+    needGithub: 'Compte GitHub nécessaire, avec git connecté sur votre ordinateur.',
     bought: 'Déjà acheté ? Récupérez votre invitation',
     polar: 'Le paiement passe par Polar, qui garde votre e-mail.',
     footer: 'Projet personnel de JCK, non affilié à Anthropic.',
