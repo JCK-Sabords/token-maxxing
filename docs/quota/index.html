@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>quota-maxxing: pick your side</title>
-<meta name="description" content="Your Claude Code 5-hour and weekly limits, right above the prompt. Free band now, Pro coming soon.">
+<meta name="description" content="Your Claude Code 5-hour and weekly limits, right above the prompt. A free band, and a Pro edition that names the sessions eating your quota.">
 <meta property="og:title" content="quota-maxxing: pick your side">
 <meta property="og:description" content="Your Claude Code limits above the prompt, before they ambush you mid-bug.">
 <meta property="og:image" content="https://jck-sabords.github.io/token-maxxing/og.png">
@@ -25,13 +25,27 @@
   .lang button.on { color: var(--text); border-color: var(--muted); }
   h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 36px 0 8px; letter-spacing: -0.02em; }
   .sub { color: var(--muted); font-size: 18px; margin: 0 0 24px; max-width: 640px; }
-  .band { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; row-gap: 8px; background: #262624; color: #a3a099; border-radius: 12px; padding: 14px 18px; margin: 0 0 24px; font-size: 13px; }
-  .band .chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .band b { color: #eceae4; font-weight: 600; }
-  .gauge { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: rgba(139, 139, 139, 0.25); overflow: hidden; }
-  .gauge.short { width: 22px; height: 3px; }
-  .gauge i { display: block; height: 100%; border-radius: 3px; }
-  .dots { margin-left: auto; }
+  .demo-hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .app { background: #262624; color: #a3a099; border-radius: 12px; margin: 0 0 24px; font-size: 13px; }
+  .app b { color: #eceae4; font-weight: 600; }
+  .band { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px 10px 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sep { color: #6f6c65; }
+  .gauge { display: inline-block; width: 40px; height: 6px; border-radius: 3px; background: rgba(139, 139, 139, 0.25); overflow: hidden; }
+  .gauge i, .gauge u { display: block; height: 100%; border-radius: 3px; }
+  .app svg { flex: none; }
+  .dots { background: none; border: 1px solid #6f6c65; border-radius: 8px; color: #eceae4; cursor: pointer; font: inherit; font-size: 17px; font-weight: 700; line-height: 1; padding: 6px 11px; animation: pulse 2s ease-out 3; }
+  .dots:hover, .dots[aria-expanded=true] { background: #3a3835; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(127, 119, 221, 0.9); } 100% { box-shadow: 0 0 0 12px rgba(127, 119, 221, 0); } }
+  .panel { padding: 14px 18px 8px; border-bottom: 1px solid #3a3835; line-height: 1.7; }
+  .panel p { margin: 0; }
+  .panel .in { padding-left: 18px; }
+  .panel .own { color: #eceae4; }
+  .panel svg { vertical-align: middle; margin: 0 4px; }
+  .panel button { background: none; border: 0; color: #eceae4; cursor: pointer; font: inherit; padding: 2px 0; }
+  .panel .switches { display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .panel .switches button.off { color: #6f6c65; }
+  @media (max-width: 720px) { .sep { display: none; } .band { justify-content: flex-start; } .dots { margin-left: auto; } }
   .cards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
   @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
@@ -39,6 +53,11 @@
   .offer-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 20px; }
   .tag { color: var(--green); font-weight: 800; }
   .tag.dim { color: var(--muted); }
+  .card.sale { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37, 0 0 32px rgba(212, 175, 55, 0.18); }
+  .deal { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+  .deal s { color: var(--muted); font-size: 26px; font-weight: 700; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+  .deal strong { color: #f2cc60; font-size: 48px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+  .deal span { background: var(--red); color: #1b0503; border-radius: 999px; padding: 3px 10px; font-size: 14px; font-weight: 800; transform: rotate(-4deg); }
   .offer-desc { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
   ul { margin: 0 0 18px; padding-left: 20px; font-size: 15px; }
   label { display: block; font-size: 14px; margin: 0 0 12px; }
@@ -63,11 +82,10 @@
   </header>
   <h1 data-t="title"></h1>
   <p class="sub" data-t="subtitle"></p>
-  <div class="band" role="img" aria-label="The quota-maxxing band: session context and cost, 5-hour and weekly limits with pace arrows">
-    <span class="chip"><span>S</span><span class="gauge short"><i style="width:39%;background:#539bf5"></i></span><span style="color:#539bf5">39%</span><b style="color:#d4af37">$1.23</b></span>
-    <span class="chip"><span>5h</span><span class="gauge"><i style="width:85%;background:#ff8700"></i></span><b>85%</b><b style="color:#e5534b">↘&#xFE0E;</b><span>2h</span></span>
-    <span class="chip"><span>Week</span><span class="gauge"><i style="width:31%;background:#57ab5a"></i></span><b>31%</b><b style="color:#57ab5a">↗&#xFE0E;</b><span>3d</span></span>
-    <b class="dots">&#8942;</b>
+  <p class="demo-hint" data-t="demoHint"></p>
+  <div class="app">
+    <div class="panel" id="panel" hidden></div>
+    <div class="band" id="band"></div>
   </div>
   <div class="cards">
     <section class="card best">
@@ -86,14 +104,15 @@
       <p class="thanks" id="closed" data-t="closed" hidden></p>
       <p class="thanks" id="done" hidden><span data-t="done"></span> <a href="https://github.com/JCK-Sabords/quota-maxxing-free" data-t="doneLink"></a></p>
     </section>
-    <section class="card">
+    <section class="card" id="proCard">
       <div class="offer-head"><span>Pro</span><span class="tag dim" id="proTag"></span></div>
+      <div class="deal" id="proDeal" hidden><s data-t="was"></s><strong data-t="now"></strong><span data-t="off"></span></div>
+      <p class="note" id="proLaunch" hidden></p>
       <p class="offer-desc" data-t="proDesc"></p>
       <p class="offer-desc" data-t="proPlus"></p>
       <ul><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li><li data-t="p4"></li><li data-t="p5"></li><li data-t="p6"></li><li data-t="p7"></li></ul>
       <button class="btn" id="proSoon" type="button" disabled data-t="soon"></button>
       <div id="proOpen" hidden>
-        <p class="note" id="proLaunch" hidden></p>
         <a class="btn" id="proBuy" target="_blank" rel="noopener" data-t="buy"></a>
         <p class="note" data-t="needGithub"></p>
         <p class="note"><a id="proPortal" target="_blank" rel="noopener" data-t="bought"></a></p>
@@ -150,7 +169,11 @@ const TEXT = {
     p7: 'One payment, updates included',
     proFine: 'No network calls. Shares are estimates from this computer’s Claude Code sessions only. Eco mode trades some depth for quota and switches off in a click. Effort drops on recent models only; a model change makes the conversation be read again once.',
     price: '€9, once',
-    launch: '€5 until January 31 (code {code}, already applied)',
+    launch: 'Once, until January 31. Code {code} already applied.',
+    was: '€9',
+    now: '€5',
+    off: '-44%',
+    demoHint: 'The Pro band, with example figures. Click the three dots to open the details.',
     buy: 'Buy',
     needGithub: 'You need a GitHub account, with git signed in on your computer.',
     bought: 'Already bought? Get your invite',
@@ -192,7 +215,11 @@ const TEXT = {
     p7: 'Paiement unique, mises à jour incluses',
     proFine: 'Aucun appel réseau. Parts estimées à partir des sessions Claude Code de cet ordinateur seulement. Le mode eco échange un peu de profondeur contre du quota et se coupe en un clic. La réflexion n’est baissée que sur les modèles récents ; un changement de modèle fait relire la conversation une fois.',
     price: '9 € une fois',
-    launch: '5 € jusqu’au 31 janvier (code {code} déjà appliqué)',
+    launch: 'Une seule fois, jusqu’au 31 janvier. Code {code} déjà appliqué.',
+    was: '9 €',
+    now: '5 €',
+    off: '-44 %',
+    demoHint: 'La barre de la Pro, avec des chiffres d’exemple. Cliquez sur les trois points pour ouvrir le détail.',
     buy: 'Acheter',
     needGithub: 'Compte GitHub nécessaire, avec git connecté sur votre ordinateur.',
     bought: 'Déjà acheté ? Récupérez votre invitation',
@@ -205,6 +232,109 @@ const el = (id) => document.getElementById(id)
 const pick = (value) => (String(value).toLowerCase().startsWith('fr') ? 'fr' : 'en')
 let lang = pick(new URLSearchParams(location.search).get('lang') || navigator.language)
 
+// The demo: the Pro band and what its three dots open, worded as the mod words them.
+const RED = '#e5534b', ORANGE = '#ff8700', GREEN = '#57ab5a', GOLD = '#d4af37', VIOLET = '#7f77dd'
+const DEMO = {
+  en: {
+    day: 'd',
+    session: (c, g) => `In this Session. Context ${c(RED, '42%')} full: click it to compact. Cost at API prices: ${c(GOLD, '$1.84')}.`,
+    five: '5h: 5-hour limit, <b>75%</b> used, resets in 2h.', fivePace: 'a bit fast',
+    fiveShare: (c) => `Of that 75%, ${c(VIOLET, '26%')} comes from this session.`,
+    fiveWall: (c) => `At this pace you hit the limit around ${c(RED, '16:00')}, before it resets.`,
+    week: 'Week: 7-day limit, <b>31%</b> used, resets in 4d.', weekPace: 'some room',
+    weekShare: (c) => `Of that 31%, ${c(VIOLET, '12%')} comes from this session.`,
+    weekWall: 'At this pace you make it to the reset.',
+    top: 'Top sessions over 5h', names: ['Refactor the billing API', 'Fix the flaky tests', 'Landing page copy'],
+    eco: ': effort one notch down (medium instead of high).',
+    settings: 'Settings', back: 'Explanations', dots: 'Open the details',
+    groups: [['Band:', [['context', 'Context'], ['cost', 'Cost'], ['five', '5h'], ['week', 'Week'], ['bars', 'Gauges'], ['arrows', 'Arrows'], ['reset', 'Countdown'], ['share', 'Violet']]],
+      ['Help:', [['forecast', 'Lockout time'], ['top', 'Top sessions']]], ['Eco mode:', [['eco', 'On'], ['messages', 'Messages']]]],
+  },
+  fr: {
+    day: 'j',
+    session: (c) => `Dans cette Session. Contexte rempli à ${c(RED, '42%')} : clique dessus pour la compacter. Coût au prix de l’API : ${c(GOLD, '$1.84')}.`,
+    five: '5h : limite sur 5 heures, <b>75%</b> consommés, remise à zéro dans 2h.', fivePace: 'un peu trop vite',
+    fiveShare: (c) => `Sur ces 75%, ${c(VIOLET, '26%')} viennent de cette session.`,
+    fiveWall: (c) => `À ce rythme, limite atteinte vers ${c(RED, '16h00')}, avant la remise à zéro.`,
+    week: 'Week : limite sur 7 jours, <b>31%</b> consommés, remise à zéro dans 4j.', weekPace: 'de la marge',
+    weekShare: (c) => `Sur ces 31%, ${c(VIOLET, '12%')} viennent de cette session.`,
+    weekWall: 'À ce rythme, tu tiens jusqu’à la remise à zéro.',
+    top: 'Top sessions sur 5h', names: ['Refonte de l’API de facturation', 'Réparer les tests instables', 'Texte de la page d’accueil'],
+    eco: ' : réflexion un cran plus bas (medium au lieu de high).',
+    settings: 'Réglages', back: 'Explications', dots: 'Ouvrir le détail',
+    groups: [['Bandeau :', [['context', 'Contexte'], ['cost', 'Coût'], ['five', '5h'], ['week', 'Week'], ['bars', 'Jauges'], ['arrows', 'Flèches'], ['reset', 'Délai'], ['share', 'Violet']]],
+      ['Aide :', [['forecast', 'Heure de blocage'], ['top', 'Top sessions']]], ['Mode eco :', [['eco', 'Actif'], ['messages', 'Messages']]]],
+  },
+}
+
+let view = 'closed'
+const off = new Set()
+const on = (key) => !off.has(key)
+const when = (key, html) => (on(key) ? html : '')
+const color = (value, words) => `<b style="color:${value}">${words}</b>`
+const arrow = (down) => `<svg width="11" height="11" viewBox="0 0 10 10" fill="none" stroke="${down ? RED : GREEN}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="${down ? '↘' : '↗'}"><path d="${down ? 'M2 2L8 8M3.5 8H8V3.5' : 'M2 8L8 2M3.5 2H8V6.5'}"/></svg>`
+const gauge = (percent, fill, share) => `<span class="gauge"><i style="width:${percent}%;background:${fill}">${when('share', `<u style="width:${share}%;background:${VIOLET}"></u>`)}</i></span>`
+
+function limit(label, percent, fill, down, left, share) {
+  return `<span class="chip"><span>${label}</span>${when('bars', gauge(percent, fill, share))}<b>${percent}%</b>${when('arrows', arrow(down))}${when('reset', `<span>${left}</span>`)}${when('share', color(VIOLET, `${share}%`))}</span>`
+}
+
+function paintBand() {
+  const t = DEMO[lang]
+  const session = when('context', `<span style="color:${RED}">${when('bars', '▰▰▱▱ ')}42%</span>`) + when('cost', color(GOLD, '$1.84')) + when('eco', color(ORANGE, 'eco'))
+  const blocks = [
+    session && `<span class="chip">${session}</span>`,
+    when('five', limit('5h', 75, ORANGE, true, '2h', 26)),
+    when('week', limit('Week', 31, GREEN, false, `4${t.day}`, 12)),
+  ].filter(Boolean)
+  el('band').innerHTML = `${blocks.join('<span class="sep">│</span>')}<button type="button" class="dots" id="dots" aria-expanded="${view !== 'closed'}" aria-label="${t.dots}">&#8942;</button>`
+}
+
+function explanations(t) {
+  const session = on('context') || on('cost') ? `<p>${t.session(color)}</p>` : ''
+  const five = when('five', `<p>${t.five} ${when('arrows', `${arrow(true)} ${t.fivePace}`)}</p>${when('share', `<p class="in">${t.fiveShare(color)}</p>`)}${when('forecast', `<p class="in">${t.fiveWall(color)}</p>`)}`)
+  const week = when('week', `<p>${t.week} ${when('arrows', `${arrow(false)} ${t.weekPace}`)}</p>${when('share', `<p class="in">${t.weekShare(color)}</p>`)}${when('forecast', `<p class="in">${t.weekWall}</p>`)}`)
+  const top = on('top') && (on('five') || on('week'))
+    ? `<p>${t.top}</p>${t.names.map((name, index) => `<p class="in own">${name} ${color(VIOLET, `${[41, 26, 14][index]}%`)}</p>`).join('')}`
+    : ''
+  return `${session}${five}${week}${top}${when('eco', `<p>${color(ORANGE, 'eco')}${t.eco}</p>`)}<button type="button" data-view="settings">${t.settings}</button>`
+}
+
+function switches(t) {
+  const rows = t.groups.map(([title, items]) => `<div class="switches"><span>${title}</span>${items.map(([key, label]) => `<button type="button" data-switch="${key}" class="${on(key) ? '' : 'off'}" aria-pressed="${on(key)}">${on(key) ? '✓' : '○'} ${label}</button>`).join('')}</div>`)
+  return `${rows.join('')}<button type="button" data-view="help">${t.back}</button>`
+}
+
+function paintDemo() {
+  const panel = el('panel')
+  panel.hidden = view === 'closed'
+  panel.innerHTML = view === 'closed' ? '' : view === 'help' ? explanations(DEMO[lang]) : switches(DEMO[lang])
+  paintBand()
+}
+
+// The panel opens above the band, as in the app: the page scrolls so the dots stay under the pointer.
+function keepingDotsStill(change) {
+  const before = el('dots').getBoundingClientRect().top
+  change()
+  paintDemo()
+  window.scrollBy({ top: el('dots').getBoundingClientRect().top - before, behavior: 'instant' })
+}
+
+el('band').addEventListener('click', (event) => {
+  if (!event.target.closest('#dots')) return
+  keepingDotsStill(() => (view = view === 'closed' ? 'help' : 'closed'))
+  el('dots').focus({ preventScroll: true })
+})
+el('panel').addEventListener('click', (event) => {
+  const target = event.target.closest('button')
+  if (!target) return
+  keepingDotsStill(() => {
+    if (target.dataset.view) view = target.dataset.view
+    else if (off.has(target.dataset.switch)) off.delete(target.dataset.switch)
+    else off.add(target.dataset.switch)
+  })
+})
+
 function paint() {
   document.documentElement.lang = lang
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = TEXT[lang][node.dataset.t]
@@ -212,6 +342,7 @@ function paint() {
   const box = el('error')
   if (box.dataset.problem) box.textContent = TEXT[lang][box.dataset.problem]
   paintPro()
+  paintDemo()
 }
 
 function paintPro() {
@@ -223,8 +354,13 @@ function paintPro() {
   el('proBuy').href = PRO.checkout
   el('proPortal').parentElement.hidden = PRO.portal === ''
   if (PRO.portal !== '') el('proPortal').href = PRO.portal
+  // While the launch price lasts, the old one is struck through beside it.
+  const isSale = PRO.code !== '' && Date.now() <= Date.parse(PRO.launchUntil)
+  el('proTag').hidden = isSale
+  el('proDeal').hidden = !isSale
+  el('proCard').classList.toggle('sale', isSale)
   const launch = el('proLaunch')
-  launch.hidden = PRO.code === '' || Date.now() > Date.parse(PRO.launchUntil)
+  launch.hidden = !isSale
   launch.textContent = TEXT[lang].launch.replace('{code}', PRO.code)
 }
 
